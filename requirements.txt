@@ -1,2 +1,4 @@
 GEOparse
 kagglehub
+six
+huggingface_hub

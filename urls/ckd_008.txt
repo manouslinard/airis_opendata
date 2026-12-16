@@ -1,0 +1,2 @@
+https://data.broadinstitute.org/bbbc/BBBC051/Images.zip
+https://data.broadinstitute.org/bbbc/BBBC051/groundtruthlabels.txt
