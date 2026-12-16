@@ -85,9 +85,9 @@ job sld openhrf          "python ~/download_hf_subset.py sld_004 nvidia/Open-H-R
 # cvd
 job cvd imagecas         "python ~/download_kaggle.py cvd_005 xiaoweixumedicalai/imagecas"
 job cvd cvd_kaggle       "python ~/download_kaggle.py cvd_006 jocelyndumlao/cardiovascular-disease-dataset"
-job cvd mitdb            "python ~/download_physionet.py cvd_007 mitdb"
-job cvd mimic_iv_ecg     "python ~/download_physionet.py cvd_008 mimic-iv-ecg"
-job cvd ptb_xl           "python ~/download_physionet.py cvd_009 ptb-xl"
+job cvd mitdb            "python ~/download_physionet.py cvd_007 mitdb 1.0.0"
+job cvd mimic_iv_ecg     "python ~/download_physionet.py cvd_008 mimic-iv-ecg 1.0"
+job cvd ptb_xl           "python ~/download_physionet.py cvd_009 ptb-xl 1.0.3"
 job cvd caircvd          "python ~/download_urls.py cvd_010 ~/urls/mendeley_cvd_010.txt"
 job cvd cubs             "python ~/download_urls.py cvd_011 ~/urls/mendeley_cvd_011.txt"
 job cvd cvd12_1          "python ~/download_urls.py cvd_012/all_images ~/urls/heart_atlas_cvd012_allimages.txt"
@@ -116,10 +116,7 @@ job ibd ibdcolepi        "python ~/download_hugging.py ibd_004 andreped/IBDColEp
 job ibd ibdkaggle        "python ~/download_kaggle.py ibd_005 davidechicco/arterial-disease-and-ibd-ehrs-from-france"
 job ibd zenodo_13839321  "python ~/download_zenodo.py ibd_006 13839321"
 job ibd zenodo_7671550   "python ~/download_zenodo.py ibd_007 7671550"
-job ibd ibdome_1         "python ~/download_urls.py ibd_008/olink_proteomics_data ~/urls/ibdome_ibd_008_pt_data.txt"
-job ibd ibdome_2         "python ~/download_urls.py ibd_008/olink_proteomics_metadata ~/urls/ibdome_ibd_008_pt_metadata.txt"
 job ibd ibdome_3         "python ~/download_urls.py ibd_008/transcriptomics_data ~/urls/ibdome_ibd_008_ts_data.txt"
-job ibd ibdome_4         "python ~/download_urls.py ibd_008/transcriptomics_metadata ~/urls/ibdome_ibd_008_ts_metadata.txt"
 job ibd ibdome_5         "python ~/download_urls.py ibd_008/transcriptomics_tpm ~/urls/ibdome_ibd_008_ts_tpm.txt"
 job ibd biad1753         "ebi_mirror $AIRIS/public_datasets/ibd/ibd_008/he_images S-BIAD/753/S-BIAD1753"
 
