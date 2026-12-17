@@ -16,13 +16,14 @@ import urllib.request
 # ---- settings ----
 directory = "pf_004"
 record_id = "12806420"
-BASE_DIR = "/e/data1/airis-data/public_datasets/pf"
 # ------------------
 
 if len(sys.argv) >= 3:
     directory, record_id = sys.argv[1], sys.argv[2]
 else:
-    raise ValueError('Please provide the directory name and kaggle name. Example: `python python download_zenodo.py pf_004 12806420`')
+    raise ValueError('Please provide the directory name and Zenodo record id. Example: `python download_zenodo.py pf_004 12806420`')
+
+BASE_DIR = f"/e/data1/airis-data/public_datasets/{directory.split('/')[0].split('_')[0]}"
 
 DEST = os.path.join(BASE_DIR, directory)
 os.makedirs(DEST, exist_ok=True)
@@ -111,3 +112,4 @@ for name in sorted(os.listdir(DEST)):
         print(f"{os.path.getsize(p) / 1e6:10.1f} MB  {name}")
 if bad:
     print("\nProblems with:", bad, "- delete those files and run again.")
+    sys.exit(1)

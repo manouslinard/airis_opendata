@@ -19,13 +19,14 @@ import GEOparse
 directory = "pf_003"
 geo_name = "GSE301181"
 extract = True             # also unpack any .tar supplementary files into DEST/raw
-BASE_DIR = "/e/data1/airis-data/public_datasets/pf"
 # ------------------
 
 if len(sys.argv) >= 3:
     directory, geo_name = sys.argv[1], sys.argv[2]
 else:
     raise ValueError('Please provide the directory name and geo dataset id. Example: `python download_geo.py pf_003 GSE301181`')
+
+BASE_DIR = f"/e/data1/airis-data/public_datasets/{directory.split('/')[0].split('_')[0]}"
 
 logging.getLogger("GEOparse").setLevel(logging.WARNING)   # hide per-sample DEBUG lines
 
@@ -68,7 +69,11 @@ def download(url, path, chunk=1024 * 1024):
                 speed = got / max(now - start, 1e-6) / 1e6
                 pct = f"{100 * cur / total:5.1f}%  of {total / 1e9:.2f} GB" if total else ""
                 print(f"\r{cur / 1e6:8.1f} MB  {pct}  {speed:5.1f} MB/s", end="", flush=True)
-    print(f"\rSaved: {path} ({os.path.getsize(path) / 1e6:.1f} MB)" + " " * 20)
+    size = os.path.getsize(path)
+    if total and size != total:
+        print(f"\nIncomplete: {size} of {total} bytes. Run again to resume.")
+        return False
+    print(f"\rSaved: {path} ({size / 1e6:.1f} MB)" + " " * 20)
     return True
 
 
@@ -121,3 +126,7 @@ for name in sorted(os.listdir(DEST)):
     p = os.path.join(DEST, name)
     size = f"{os.path.getsize(p) / 1e6:8.1f} MB" if os.path.isfile(p) else "     <dir>  "
     print(f"{size}  {name}")
+
+failed = [fn for fn in files if fn not in downloaded]
+if failed:
+    sys.exit(f"\nNot downloaded: {failed}. Run the same command again to retry.")
