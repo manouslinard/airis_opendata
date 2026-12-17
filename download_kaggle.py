@@ -29,6 +29,15 @@ except TypeError:
         f"Your kagglehub is too old to save {kind}s to a chosen folder. "
         "Run: uv pip install -U kagglehub"
     )
+except FileExistsError:
+    # kagglehub refuses to write into a non-empty folder. A finished download leaves a
+    # ".complete" marker; anything else is an interrupted download, which is restarted.
+    if os.path.exists(os.path.join(DEST, ".complete")):
+        print("Already downloaded:", DEST)
+        path = DEST
+    else:
+        print("Unfinished download found in", DEST, "- starting it again")
+        path = download(kaggle_name, output_dir=DEST, force_download=True)
 
 print(f"Path to {kind} files:", path)
 for name in sorted(os.listdir(DEST))[:20]:
