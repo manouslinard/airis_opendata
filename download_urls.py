@@ -43,7 +43,11 @@ urls = list(dict.fromkeys(urls))            # drop duplicates, keep order
 def download(url, path, chunk=1024 * 1024):
     """Resumable download with a one-line progress display. Returns True on success."""
     done = os.path.getsize(path) if os.path.exists(path) else 0
-    req = urllib.request.Request(url, headers={"Range": f"bytes={done}-"} if done else {})
+    # Some hosts (e.g. Mendeley) reject urllib's default User-Agent with HTTP 403
+    headers = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36"}
+    if done:
+        headers["Range"] = f"bytes={done}-"
+    req = urllib.request.Request(url, headers=headers)
     try:
         resp = urllib.request.urlopen(req, timeout=60)
     except urllib.error.HTTPError as e:

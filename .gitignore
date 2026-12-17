@@ -1,2 +1,3 @@
 TORUN.txt
 files/*
+__pycache__/
