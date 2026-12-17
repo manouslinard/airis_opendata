@@ -29,12 +29,30 @@ DEST = os.path.join(BASE_DIR, directory)
 os.makedirs(DEST, exist_ok=True)
 
 
+def open_url(req, tries=10):
+    """urlopen that waits and retries when Zenodo says 'Too Many Requests' (429) or is busy (503)."""
+    for attempt in range(1, tries + 1):
+        try:
+            return urllib.request.urlopen(req, timeout=60)
+        except urllib.error.HTTPError as e:
+            if e.code not in (429, 503) or attempt == tries:
+                raise
+            try:
+                wait = int(e.headers.get("Retry-After", ""))
+            except ValueError:
+                wait = 0
+            wait = max(wait, min(60 * attempt, 600))     # 1, 2, 3 ... up to 10 minutes
+            print(f"\nHTTP {e.code} from Zenodo (rate limit). Waiting {wait} s, then retry {attempt}/{tries - 1}...",
+                  flush=True)
+            time.sleep(wait)
+
+
 def download(url, path, chunk=1024 * 1024):
     """Resumable download with a one-line progress display. Returns True on success."""
     done = os.path.getsize(path) if os.path.exists(path) else 0
     req = urllib.request.Request(url, headers={"Range": f"bytes={done}-"} if done else {})
     try:
-        resp = urllib.request.urlopen(req, timeout=60)
+        resp = open_url(req)
     except urllib.error.HTTPError as e:
         if e.code == 416:                          # nothing left to fetch
             print("Already complete:", path)
@@ -75,7 +93,7 @@ def md5sum(path, chunk=8 * 1024 * 1024):
 
 # 1) Ask Zenodo for the record's file list
 api = f"https://zenodo.org/api/records/{record_id}"
-with urllib.request.urlopen(api, timeout=60) as r:
+with open_url(api) as r:
     rec = json.load(r)
 
 title = rec.get("metadata", {}).get("title", "")
