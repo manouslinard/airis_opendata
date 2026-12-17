@@ -26,6 +26,7 @@
 
 usage() { sed -n '2,26p' "$SELF" | sed 's/^# \{0,1\}//'; }
 SELF=$(readlink -f "$0")
+CODE=$(dirname "$SELF")                  # folder with the download_*.py scripts and urls/
 AIRIS=${AIRIS:-/e/data1/airis-data}
 
 # ======================================================================= arguments
@@ -62,62 +63,62 @@ JOBS=()                                   # "group|name|command"
 job() { JOBS+=("$1|$2|$3"); }
 
 # pf
-job pf  gse276945        "python ~/download_geo.py pf_005 GSE276945"
-job pf  zenodo_12806420  "python ~/download_zenodo.py pf_006 12806420"
-job pf  nihchestxrays    "python ~/download_kaggle.py pf_011 nih-chest-xrays/data"
-job pf  covidblues       "python ~/download_hugging.py pf_012 jannisborn/COVID-BLUES"
-job pf  chestindiana     "python ~/download_kaggle.py pf_013 raddar/chest-xrays-indiana-university"
-job pf  cellxgene_pf007  "python ~/download_urls.py pf_007 ~/urls/cellxgene_pf_007.txt"
-job pf  cellxgene_pf008  "python ~/download_urls.py pf_008 ~/urls/cellxgene_pf_008.txt"
-job pf  lungmap_pf009    "python ~/download_urls.py pf_009 ~/urls/lungmap_pf_009.txt"
-job pf  lungmap_pf010    "python ~/download_urls.py pf_010 ~/urls/lungmap_pf_010.txt"
+job pf  gse276945        "python $CODE/download_geo.py pf_005 GSE276945"
+job pf  zenodo_12806420  "python $CODE/download_zenodo.py pf_006 12806420"
+job pf  nihchestxrays    "python $CODE/download_kaggle.py pf_011 nih-chest-xrays/data"
+job pf  covidblues       "python $CODE/download_hugging.py pf_012 jannisborn/COVID-BLUES"
+job pf  chestindiana     "python $CODE/download_kaggle.py pf_013 raddar/chest-xrays-indiana-university"
+job pf  cellxgene_pf007  "python $CODE/download_urls.py pf_007 $CODE/urls/cellxgene_pf_007.txt"
+job pf  cellxgene_pf008  "python $CODE/download_urls.py pf_008 $CODE/urls/cellxgene_pf_008.txt"
+job pf  lungmap_pf009    "python $CODE/download_urls.py pf_009 $CODE/urls/lungmap_pf_009.txt"
+job pf  lungmap_pf010    "python $CODE/download_urls.py pf_010 $CODE/urls/lungmap_pf_010.txt"
 
 # sld
-job sld nafldkaggle      "python ~/download_kaggle.py sld_001 utkarshx27/non-alcohol-fatty-liver-disease"
-job sld behsof           "python ~/download_kaggle.py sld_002 mahendarbyra/behsof-dataset"
-job sld gse156059        "python ~/download_geo.py sld_003/standard_diet_data GSE156059"
-job sld gse192742        "python ~/download_geo.py sld_003/deposit_liver_atlas GSE192742"
-job sld gse280514        "python ~/download_geo.py sld_003/sc_rna_seq GSE280514"
-job sld gse280515        "python ~/download_geo.py sld_003/visium GSE280515"
-job sld gse280652        "python ~/download_geo.py sld_003/bulk_rna_seq GSE280652"
-job sld openhrf          "python ~/download_hf_subset.py sld_004 nvidia/Open-H-RF stanford-murine --force"
+job sld nafldkaggle      "python $CODE/download_kaggle.py sld_001 utkarshx27/non-alcohol-fatty-liver-disease"
+job sld behsof           "python $CODE/download_kaggle.py sld_002 mahendarbyra/behsof-dataset"
+job sld gse156059        "python $CODE/download_geo.py sld_003/standard_diet_data GSE156059"
+job sld gse192742        "python $CODE/download_geo.py sld_003/deposit_liver_atlas GSE192742"
+job sld gse280514        "python $CODE/download_geo.py sld_003/sc_rna_seq GSE280514"
+job sld gse280515        "python $CODE/download_geo.py sld_003/visium GSE280515"
+job sld gse280652        "python $CODE/download_geo.py sld_003/bulk_rna_seq GSE280652"
+job sld openhrf          "python $CODE/download_hf_subset.py sld_004 nvidia/Open-H-RF stanford-murine --force"
 
 # cvd
-job cvd imagecas         "python ~/download_kaggle.py cvd_005 xiaoweixumedicalai/imagecas"
-job cvd cvd_kaggle       "python ~/download_kaggle.py cvd_006 jocelyndumlao/cardiovascular-disease-dataset"
-job cvd mitdb            "python ~/download_physionet.py cvd_007 mitdb 1.0.0"
-job cvd mimic_iv_ecg     "python ~/download_physionet.py cvd_008 mimic-iv-ecg 1.0"
-job cvd ptb_xl           "python ~/download_physionet.py cvd_009 ptb-xl 1.0.3"
-job cvd caircvd          "python ~/download_urls.py cvd_010 ~/urls/mendeley_cvd_010.txt"
-job cvd cubs             "python ~/download_urls.py cvd_011 ~/urls/mendeley_cvd_011.txt"
-job cvd cvd12_1          "python ~/download_urls.py cvd_012/all_images ~/urls/heart_atlas_cvd012_allimages.txt"
-job cvd cvd12_2          "python ~/download_urls.py cvd_012/single_cell_rna_atac ~/urls/heart_atlas_cvd012_singlerna.txt"
-job cvd cvd12_3          "python ~/download_urls.py cvd_012/visium ~/urls/heart_atlas_cvd012_visium.txt"
-job cvd tue_aaa          "python ~/download_hf_subset.py cvd_001 nvidia/Open-H-RF tue-aaa --force"
-job cvd tue_carotid      "python ~/download_hf_subset.py cvd_002 nvidia/Open-H-RF tue-carotid --force"
-job cvd tue_cardiac      "python ~/download_hf_subset.py cvd_003 nvidia/Open-H-RF tue-cardiac --force"
-job cvd oslo             "python ~/download_hf_subset.py cvd_004 nvidia/Open-H-RF oslo --force"
+job cvd imagecas         "python $CODE/download_kaggle.py cvd_005 xiaoweixumedicalai/imagecas"
+job cvd cvd_kaggle       "python $CODE/download_kaggle.py cvd_006 jocelyndumlao/cardiovascular-disease-dataset"
+job cvd mitdb            "python $CODE/download_physionet.py cvd_007 mitdb 1.0.0"
+job cvd mimic_iv_ecg     "python $CODE/download_physionet.py cvd_008 mimic-iv-ecg 1.0"
+job cvd ptb_xl           "python $CODE/download_physionet.py cvd_009 ptb-xl 1.0.3"
+job cvd caircvd          "python $CODE/download_urls.py cvd_010 $CODE/urls/mendeley_cvd_010.txt"
+job cvd cubs             "python $CODE/download_urls.py cvd_011 $CODE/urls/mendeley_cvd_011.txt"
+job cvd cvd12_1          "python $CODE/download_urls.py cvd_012/all_images $CODE/urls/heart_atlas_cvd012_allimages.txt"
+job cvd cvd12_2          "python $CODE/download_urls.py cvd_012/single_cell_rna_atac $CODE/urls/heart_atlas_cvd012_singlerna.txt"
+job cvd cvd12_3          "python $CODE/download_urls.py cvd_012/visium $CODE/urls/heart_atlas_cvd012_visium.txt"
+job cvd tue_aaa          "python $CODE/download_hf_subset.py cvd_001 nvidia/Open-H-RF tue-aaa --force"
+job cvd tue_carotid      "python $CODE/download_hf_subset.py cvd_002 nvidia/Open-H-RF tue-carotid --force"
+job cvd tue_cardiac      "python $CODE/download_hf_subset.py cvd_003 nvidia/Open-H-RF tue-cardiac --force"
+job cvd oslo             "python $CODE/download_hf_subset.py cvd_004 nvidia/Open-H-RF oslo --force"
 
 # ckd
-job ckd ckd_kaggle1      "python ~/download_kaggle.py ckd_005 rabieelkharoua/chronic-kidney-disease-dataset-analysis"
-job ckd ckd_kaggle2      "python ~/download_kaggle.py ckd_006 zaynebnouiri/renal-data"
-job ckd ckd_kaggle3      "python ~/download_kaggle.py ckd_007 davidechicco/chronic-kidney-disease-ehrs-abu-dhabi"
-job ckd ckd8             "python ~/download_urls.py ckd_008 ~/urls/ckd_008.txt"
-job ckd gse104954        "python ~/download_geo.py ckd_001 GSE104954"
-job ckd gse287118        "python ~/download_geo.py ckd_002 GSE287118"
-job ckd gse66494         "python ~/download_geo.py ckd_003 GSE66494"
-job ckd gse253439        "python ~/download_geo.py ckd_004 GSE253439"
+job ckd ckd_kaggle1      "python $CODE/download_kaggle.py ckd_005 rabieelkharoua/chronic-kidney-disease-dataset-analysis"
+job ckd ckd_kaggle2      "python $CODE/download_kaggle.py ckd_006 zaynebnouiri/renal-data"
+job ckd ckd_kaggle3      "python $CODE/download_kaggle.py ckd_007 davidechicco/chronic-kidney-disease-ehrs-abu-dhabi"
+job ckd ckd8             "python $CODE/download_urls.py ckd_008 $CODE/urls/ckd_008.txt"
+job ckd gse104954        "python $CODE/download_geo.py ckd_001 GSE104954"
+job ckd gse287118        "python $CODE/download_geo.py ckd_002 GSE287118"
+job ckd gse66494         "python $CODE/download_geo.py ckd_003 GSE66494"
+job ckd gse253439        "python $CODE/download_geo.py ckd_004 GSE253439"
 
 # ibd
-job ibd gse193677        "python ~/download_geo.py ibd_001 GSE193677"
-job ibd gse325894        "python ~/download_geo.py ibd_002 GSE325894"
-job ibd gse317366        "python ~/download_geo.py ibd_003 GSE317366"
-job ibd ibdcolepi        "python ~/download_hugging.py ibd_004 andreped/IBDColEpi"
-job ibd ibdkaggle        "python ~/download_kaggle.py ibd_005 davidechicco/arterial-disease-and-ibd-ehrs-from-france"
-job ibd zenodo_13839321  "python ~/download_zenodo.py ibd_006 13839321"
-job ibd zenodo_7671550   "python ~/download_zenodo.py ibd_007 7671550"
-job ibd ibdome_3         "python ~/download_urls.py ibd_008/transcriptomics_data ~/urls/ibdome_ibd_008_ts_data.txt"
-job ibd ibdome_5         "python ~/download_urls.py ibd_008/transcriptomics_tpm ~/urls/ibdome_ibd_008_ts_tpm.txt"
+job ibd gse193677        "python $CODE/download_geo.py ibd_001 GSE193677"
+job ibd gse325894        "python $CODE/download_geo.py ibd_002 GSE325894"
+job ibd gse317366        "python $CODE/download_geo.py ibd_003 GSE317366"
+job ibd ibdcolepi        "python $CODE/download_hugging.py ibd_004 andreped/IBDColEpi"
+job ibd ibdkaggle        "python $CODE/download_kaggle.py ibd_005 davidechicco/arterial-disease-and-ibd-ehrs-from-france"
+job ibd zenodo_13839321  "python $CODE/download_zenodo.py ibd_006 13839321"
+job ibd zenodo_7671550   "python $CODE/download_zenodo.py ibd_007 7671550"
+job ibd ibdome_3         "python $CODE/download_urls.py ibd_008/transcriptomics_data $CODE/urls/ibdome_ibd_008_ts_data.txt"
+job ibd ibdome_5         "python $CODE/download_urls.py ibd_008/transcriptomics_tpm $CODE/urls/ibdome_ibd_008_ts_tpm.txt"
 job ibd biad1753         "ebi_mirror $AIRIS/public_datasets/ibd/ibd_008/he_images S-BIAD/753/S-BIAD1753"
 
 # ======================================================================= helpers
@@ -253,9 +254,8 @@ for entry in "${JOBS[@]}"; do
   if [ "$st" = "done" ] && [ "${FORCE:-0}" != 1 ]; then SKIPPED+=("$n: already finished OK"); continue; fi
 
   reason=""
-  # shellcheck disable=SC2088  # literal ~/ is what we search for
-  for f in $(grep -o '~/[A-Za-z0-9_./-]*' <<< "$c"); do
-    p="$HOME/${f#\~/}"
+  for p in $(grep -oE "$CODE/[A-Za-z0-9_./-]+" <<< "$c"); do
+    f=${p#"$CODE"/}
     if [ ! -s "$p" ]; then reason="missing file $f"; break; fi
     case $p in
       *.py)
