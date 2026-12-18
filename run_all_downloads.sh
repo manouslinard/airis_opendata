@@ -98,6 +98,9 @@ job cvd tue_aaa          "python $CODE/download_hf_subset.py cvd_001 nvidia/Open
 job cvd tue_carotid      "python $CODE/download_hf_subset.py cvd_002 nvidia/Open-H-RF tue-carotid --force"
 job cvd tue_cardiac      "python $CODE/download_hf_subset.py cvd_003 nvidia/Open-H-RF tue-cardiac --force"
 job cvd oslo             "python $CODE/download_hf_subset.py cvd_004 nvidia/Open-H-RF oslo --force"
+job cvd cvd13_6578047    "python $CODE/download_zenodo.py cvd_013 6578047"
+job cvd cvd13_6580069    "python $CODE/download_zenodo.py cvd_013 6580069"
+job cvd cvd13_6778620    "python $CODE/download_zenodo.py cvd_013 6778620"
 
 # ckd
 job ckd ckd_kaggle1      "python $CODE/download_kaggle.py ckd_005 rabieelkharoua/chronic-kidney-disease-dataset-analysis"
@@ -108,6 +111,7 @@ job ckd gse104954        "python $CODE/download_geo.py ckd_001 GSE104954"
 job ckd gse287118        "python $CODE/download_geo.py ckd_002 GSE287118"
 job ckd gse66494         "python $CODE/download_geo.py ckd_003 GSE66494"
 job ckd gse253439        "python $CODE/download_geo.py ckd_004 GSE253439"
+job ckd gse211785        "python $CODE/download_geo.py ckd_009 GSE211785"
 
 # ibd
 job ibd gse193677        "python $CODE/download_geo.py ibd_001 GSE193677"
@@ -117,6 +121,7 @@ job ibd ibdcolepi        "python $CODE/download_hugging.py ibd_004 andreped/IBDC
 job ibd ibdkaggle        "python $CODE/download_kaggle.py ibd_005 davidechicco/arterial-disease-and-ibd-ehrs-from-france"
 job ibd zenodo_13839321  "python $CODE/download_zenodo.py ibd_006 13839321"
 job ibd zenodo_7671550   "python $CODE/download_zenodo.py ibd_007 7671550"
+job ibd zenodo_14509802  "python $CODE/download_zenodo.py ibd_009 14509802"
 job ibd ibdome_3         "python $CODE/download_urls.py ibd_008/transcriptomics_data $CODE/urls/ibdome_ibd_008_ts_data.txt"
 job ibd ibdome_5         "python $CODE/download_urls.py ibd_008/transcriptomics_tpm $CODE/urls/ibdome_ibd_008_ts_tpm.txt"
 job ibd biad1753         "ebi_mirror $AIRIS/public_datasets/ibd/ibd_008/he_images S-BIAD/753/S-BIAD1753"

@@ -14,11 +14,13 @@
 #
 # How completeness is decided, per source:
 #   Kaggle       kagglehub writes .complete only after a successful download + extraction
-#   Zenodo       the log has no MD5 MISMATCH / Problems line and the script finished
+#   Zenodo       every file listed in the saved zenodo_<id>_metadata.json exists with the right size
+#                (the download script itself also checks MD5); works for runs started by hand too
+#   GEO          every supplementary file has the size GEO reports (needs internet); works for runs by hand
 #   PhysioNet    SHA256SUMS.txt present; with --sha every file is checked against it
 #   EBI BIAD1753 number of .ndpi slides compared with the 1362 in the study
-#   GEO, URLs,   the script checks each file's length and exits with an error if one is
-#   Hugging Face incomplete, so a clean finish (exit 0) of the last run means complete
+#   URLs, HF     the script checks each file's length and exits with an error if one is
+#                incomplete, so a clean finish (exit 0) of the last run in the job log means complete
 
 SELF=$(readlink -f "$0")
 CODE=$(dirname "$SELF")
@@ -36,6 +38,36 @@ while [ $# -gt 0 ]; do
 done
 LOGS=$AIRIS/$ME/logs/downloads/logs
 STATUS=$AIRIS/$ME/logs/downloads/status
+
+gb()  { awk -v b="$1" 'BEGIN{printf "%.1f GB", b/1e9}'; }
+pct() { awk -v a="$1" -v b="$2" 'BEGIN{ if (b>0) printf "%.0f%%", 100*a/b; else printf "?" }'; }
+
+zenodo_state() { # <dir> -> "files_ok files_total bytes_have bytes_expected", from every zenodo_*_metadata.json under dir
+  python3 -I - "$1" <<'PY'
+import glob, json, os, sys
+ok = tot = have = want = 0
+for meta in glob.glob(os.path.join(sys.argv[1], "**", "zenodo_*_metadata.json"), recursive=True):
+    for f in json.load(open(meta)).get("files", []):
+        p = os.path.join(os.path.dirname(meta), f["key"])
+        size = os.path.getsize(p) if os.path.exists(p) else 0
+        tot += 1; want += f["size"]; have += min(size, f["size"]); ok += size == f["size"]
+print(ok, tot, have, want)
+PY
+}
+
+geo_state() {    # <dir> <GSE id> -> "files_ok files_total bytes_have bytes_expected", sizes as reported by GEO now
+  local dir=$1 gse=$2 num stub url f len size ok=0 tot=0 have=0 want=0
+  num=${gse#GSE}; stub="GSE${num:0:$(( ${#num} > 3 ? ${#num} - 3 : 0 ))}nnn"
+  url="https://ftp.ncbi.nlm.nih.gov/geo/series/$stub/$gse/suppl/"
+  for f in $(curl -s --max-time 60 "$url" | grep -oE 'href="[^"?/][^"]*"' | cut -d'"' -f2 | grep -v -e '/$' -e '://'); do
+    len=$(curl -sI --max-time 60 "$url$f" | tr -d '\r' | awk 'tolower($1)=="content-length:"{print $2}' | tail -1)
+    [ -n "$len" ] || continue
+    size=$(stat -c %s "$dir/$f" 2>/dev/null || echo 0)
+    tot=$((tot+1)); want=$((want+len)); have=$((have + (size < len ? size : len)))
+    [ "$size" = "$len" ] && ok=$((ok+1))
+  done
+  echo "$ok $tot $have $want"
+}
 
 last_exit() {    # exit code of the last finished run in a job's log, or "-" if none
   [ -f "$LOGS/$1.log" ] || { echo "-"; return; }
@@ -66,11 +98,17 @@ grep -E '^job ' "$CODE/run_all_downloads.sh" | while read -r _ group name cmd; d
       if [ -e "$dir/.complete" ]; then result=OK; note="kaggle .complete marker present"
       else note="no .complete marker - download not finished"; fi ;;
     *download_zenodo.py*)
-      if grep -qE "MISMATCH|Problems with" "$LOGS/$name.log" 2>/dev/null && [ "$rc" != 0 ]; then
-        note="MD5 problems in log - rerun"
-      elif [ "$rc" = 0 ] || grep -q "^Contents of" "$LOGS/$name.log" 2>/dev/null; then
-        n=$(grep -c "MD5 OK" "$LOGS/$name.log"); result=OK; note="finished, $n MD5 OK lines in log"
-      else note="never finished (last exit: $rc)"; fi ;;
+      read -r okn totn have want <<< "$(zenodo_state "$dir")"
+      if [ "$totn" = 0 ]; then note="no zenodo metadata yet - not started"
+      elif [ "$okn" = "$totn" ]; then result=OK; note="all $totn files complete ($(gb "$want"))"
+      else note="$okn of $totn files complete, $(gb "$have") of $(gb "$want") ($(pct "$have" "$want"))"; fi ;;
+    *download_geo.py*)
+      read -r okn totn have want <<< "$(geo_state "$dir" "$(awk '{print $4}' <<< "$cmd")")"
+      if [ "$totn" = 0 ]; then
+        if [ "$rc" = 0 ]; then result=OK; note="no supplementary files listed on GEO; last run finished OK"
+        else note="could not read GEO's file list (no network?) and no finished run in the log"; fi
+      elif [ "$okn" = "$totn" ]; then result=OK; note="all $totn GEO files complete ($(gb "$want"))"
+      else note="$okn of $totn GEO files complete, $(gb "$have") of $(gb "$want") ($(pct "$have" "$want"))"; fi ;;
     *download_physionet.py*)
       if [ -f "$dir/SHA256SUMS.txt" ]; then
         if [ $SHA = 1 ]; then
