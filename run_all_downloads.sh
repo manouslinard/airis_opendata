@@ -98,9 +98,9 @@ job cvd tue_aaa          "python $CODE/download_hf_subset.py cvd_001 nvidia/Open
 job cvd tue_carotid      "python $CODE/download_hf_subset.py cvd_002 nvidia/Open-H-RF tue-carotid --force"
 job cvd tue_cardiac      "python $CODE/download_hf_subset.py cvd_003 nvidia/Open-H-RF tue-cardiac --force"
 job cvd oslo             "python $CODE/download_hf_subset.py cvd_004 nvidia/Open-H-RF oslo --force"
-job cvd cvd13_6578047    "python $CODE/download_zenodo.py cvd_013 6578047"
-job cvd cvd13_6580069    "python $CODE/download_zenodo.py cvd_013 6580069"
-job cvd cvd13_6778620    "python $CODE/download_zenodo.py cvd_013 6778620"
+job cvd cvd13_6578047    "python $CODE/download_zenodo.py cvd_013/part1 6578047"
+job cvd cvd13_6580069    "python $CODE/download_zenodo.py cvd_013/part2 6580069"
+job cvd cvd13_6778620    "python $CODE/download_zenodo.py cvd_013/part3 6778620"
 
 # ckd
 job ckd ckd_kaggle1      "python $CODE/download_kaggle.py ckd_005 rabieelkharoua/chronic-kidney-disease-dataset-analysis"
